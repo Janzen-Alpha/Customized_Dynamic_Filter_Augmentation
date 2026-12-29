@@ -1,0 +1,17 @@
+CFA KNN replication (2026-12-29 17:07:14)
+protocol: W=100, L=15, test=100, k=5 distance-weighted KNN, train-only min-max, no rounding, no clipping
+CFA: per-window Eq.(1), synthetic copy added and original kept; selected filter F
+seeds: stochastic baselines and ABI use 10 seeds (0-9); Base and CFA are deterministic
+manuscript tables scale MSE/MAE/RMSE by 10^3
+table6 mean MSE improvement (%):
+Base (reference)=0.00, Gaussian noise, replace (W)=-0.17, ABI (W)=13.39, Gaussian generative (2W)=8.61, Gaussian jitter copy (2W)=30.43, Duplicate copy (2W)=31.02, CFA, Filter F (2W)=29.87, CFA at test time only (W)=3.32
+
+ dataset  base_mse  base_mae  base_rmse  cfa_mse  cfa_mae  cfa_rmse  abi_mse  abi_mae   abi_mse_sd  abi_mae_sd  cfa_mse_impr_pct  cfa_mae_impr_pct  abi_mse_impr_pct  abi_mae_impr_pct     dm_p
+     SPX  0.000251  0.013013   0.015835 0.000180 0.010337  0.013417 0.000205 0.011632 4.419973e-06    0.000155         28.210005         20.568272         18.356539         10.614108 0.001020
+Exchange  0.000078  0.006558   0.008852 0.000056 0.005447  0.007467 0.000064 0.005831 1.227584e-06    0.000090         28.846401         16.937981         18.473928         11.085844 0.028228
+ Traffic  0.004615  0.043791   0.067932 0.004387 0.043523  0.066233 0.004896 0.046293 1.239553e-04    0.000777          4.940057          0.611047         -6.094565         -5.713313 0.521599
+   ETTh2  0.001618  0.032187   0.040226 0.001328 0.029546  0.036447 0.001578 0.031502 6.704401e-05    0.000597         17.908585          8.205500          2.461563          2.129828 0.032924
+ Weather  0.000042  0.004552   0.006452 0.000019 0.002954  0.004404 0.000028 0.003731 8.261508e-07    0.000054         53.413484         35.102035         32.417996         18.021095 0.000216
+   ETTm2  0.000086  0.007252   0.009249 0.000046 0.005127  0.006802 0.000073 0.006574 7.090858e-07    0.000025         45.904993         29.301146         14.723467          9.341594 0.000077
+
+elapsed_sec: 22.7
