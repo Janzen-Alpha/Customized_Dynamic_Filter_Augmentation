@@ -26,6 +26,21 @@ paper 'Magnitude... CDFA' codes/
 |-- darts_pipeline.py         Darts 流程（8:2 划分，直接预测）
 |-- augmentations.py          对照方法：窗口/幅度扭曲、FrAug
 |-- compare_augmentations.py  股票面板上与已发表增强方法的对比
+|-- core/                     内部实现子包（顶层文件为统一接口）
+|   |-- weights.py            权重剖面与滤波器分发
+|   |-- redistribution.py     增量重分配与样本库算子
+|   |-- transforms.py         时域与频域增强变换
+|   |-- learners.py           kNN 学习器与超参选择
+|   |-- lstm.py               NumPy LSTM 与训练循环
+|   |-- dataset.py            数据路径、加载与单元切分
+|   |-- rolling.py            滚动评估与并行任务
+|   |-- stats.py              配对统计与汇总表
+|   |-- comparison_eval.py    对照方法评估与逐股票任务
+|   |-- pairwise.py           配对 bootstrap、Wilcoxon 与表格格式化
+|   |-- darts_flow.py         Darts 计算与报告输出
+|   |-- paper_ref.py          文献参考基线与 Excel 导出
+|   |-- constants.py          共享常量
+|   `-- orchestrate.py        数据集族调度与日志输出
 `-- outputs/                  表格、逐单元结果、运行日志
 ```
 

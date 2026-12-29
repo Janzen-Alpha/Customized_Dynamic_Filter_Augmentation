@@ -33,6 +33,21 @@ paper 'Magnitude... CDFA' codes/
 |-- darts_pipeline.py         Darts pipeline (8:2 split, direct forecast)
 |-- augmentations.py          published comparators: window/magnitude warping, FrAug
 |-- compare_augmentations.py  equity-panel comparison with published augmentations
+|-- core/                     internal modules used by the entry points
+|   |-- weights.py            weight profiles and filter dispatch
+|   |-- redistribution.py     increment redistribution and library operators
+|   |-- transforms.py         time- and frequency-domain transforms
+|   |-- learners.py           kNN learners and hyperparameter selection
+|   |-- lstm.py               NumPy LSTM and training loop
+|   |-- dataset.py            dataset paths, loading and unit slicing
+|   |-- rolling.py            rolling-origin evaluation and parallel jobs
+|   |-- stats.py              paired statistics and summary tables
+|   |-- comparison_eval.py    comparator evaluation and per-ticker jobs
+|   |-- pairwise.py           paired bootstrap, Wilcoxon and table formatting
+|   |-- darts_flow.py         Darts collection and reporting
+|   |-- paper_ref.py          reference baselines and workbook export
+|   |-- constants.py          shared constants
+|   `-- orchestrate.py        dataset-family orchestration and log tee
 `-- outputs/                  tables, per-cell results and run logs
 ```
 

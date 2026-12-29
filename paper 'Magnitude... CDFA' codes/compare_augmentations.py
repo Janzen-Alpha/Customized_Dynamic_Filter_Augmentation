@@ -52,221 +52,11 @@ from models import knn_next
 
 # ---------------------------------------------------------------------------
 # fixed experiment settings
-# ---------------------------------------------------------------------------
-T = 15                  # learner input length
-TRAIN_WINDOW = 300      # windows in one library
-STRIDE = 3              # how far the forecast origin moves
-CLIP_LO, CLIP_HI = 0.67, 1.5
-SEED = 42
-MIN_PRED = 10
-YEARS = range(2012, 2026)
-BOOT = 5000
 
-# Nine settings: six form Table III, three check the strength of a transform.
-METHODS = ['none', 'cdfa',
-           'ww30', 'ww15',            # window warping, two slice fractions
-           'mw20', 'mw10', 'mw04',    # magnitude warping, three sigmas
-           'fmask', 'fmix']           # FrAug, one rFFT band
+import datasets
+from core.comparison_eval import T, TRAIN_WINDOW, STRIDE, CLIP_LO, CLIP_HI, SEED, MIN_PRED, YEARS, BOOT, METHODS, WW_FRAC, MAG_SIGMA, FREQ_RATE, TABLE_ORDER, EXTRA_ORDER, LABEL, MethodSpec, method_spec, apply_method, evaluate_unit, run_ticker
+from core.pairwise import rel, boot_ci, summarise, fmt_p, print_table, build_table
 
-WW_FRAC = {'ww30': 0.3, 'ww15': 0.15}
-MAG_SIGMA = {'mw20': 0.2, 'mw10': 0.01, 'mw04': 0.004}
-FREQ_RATE = 0.1         # one of the nine rFFT bins of a 16-point segment
-
-TABLE_ORDER = ['none', 'cdfa', 'ww15', 'mw04', 'fmask', 'fmix']
-EXTRA_ORDER = ['ww30', 'mw10', 'mw20']
-
-LABEL = {
-    'none':  'None (no augmentation)',
-    'cdfa':  'CDFA (Proposed)',
-    'ww15':  'Window warping [5]',
-    'mw04':  'Magnitude warping [6]',
-    'fmask': 'FrAug masking [7]',
-    'fmix':  'FrAug mixing [7]',
-    'ww30':  'Window warping, f=0.30',
-    'mw10':  'Magnitude warping, sigma=0.01',
-    'mw20':  'Magnitude warping, sigma=0.20 (published)',
-}
-
-
-# ---------------------------------------------------------------------------
-# evaluation
-# ---------------------------------------------------------------------------
-def apply_method(method, Xtr, ytr, rng, phi):
-    """Rewrite every window of one library; return the new library."""
-    if method == 'none':
-        return Xtr
-    if method == 'cdfa':
-        return cdfa.augment(Xtr, 'cdfa', phi, rng)
-    if method in WW_FRAC:
-        return np.array([aug.window_warp(x, rng, frac=WW_FRAC[method])
-                         for x in Xtr])
-    if method in MAG_SIGMA:
-        return np.array([aug.magnitude_warp(x, rng, sigma=MAG_SIGMA[method])
-                         for x in Xtr])
-    if method == 'fmask':
-        return np.array([aug.freq_mask(x, y, rng, mu=FREQ_RATE)[0]
-                         for x, y in zip(Xtr, ytr)])
-    if method == 'fmix':
-        partner = rng.permutation(len(Xtr))
-        return np.array([aug.freq_mix(x, y, Xtr[j], ytr[j], rng,
-                                      mu=FREQ_RATE)[0]
-                         for (x, y), j in zip(zip(Xtr, ytr), partner)])
-    raise ValueError(method)
-
-
-def evaluate_unit(values, ys, ye, method, rng):
-    """MAE of one method on one (ticker, year) cell, plus its dose."""
-    prefix = values[:ye + 1]
-    lo, hi = float(prefix.min()), float(prefix.max())
-    ns = (prefix - lo) / (hi - lo) if hi - lo > 1e-12 else prefix * 0.0
-    sw = sliding_window_view(ns, T)
-    phi = cdfa.cdfa_weights(ns, T, ys - 1) if method == 'cdfa' else None
-
-    preds, actuals, dose = [], [], []
-    prev = None
-    for idx in range(ys, ye + 1, STRIDE):
-        if idx - TRAIN_WINDOW < T:
-            continue
-        Xtr = np.ascontiguousarray(sw[idx - TRAIN_WINDOW: idx - T])
-        if len(Xtr) < 10:
-            continue
-        ytr = ns[idx - TRAIN_WINDOW + T: idx]
-        q = np.ascontiguousarray(sw[idx - T])
-
-        Xa = apply_method(method, Xtr, ytr, rng, phi)
-        if not dose:
-            sd = float(np.mean(np.std(Xtr, axis=1)))
-            dose.append(float(np.mean(np.abs(Xa - Xtr))) / sd
-                        if sd > 1e-12 else 0.0)
-
-        p = knn_next(Xa, ytr, q)
-        if prev is not None and abs(prev) > 1e-12:
-            p = min(max(p, prev * CLIP_LO), prev * CLIP_HI)
-        prev = p
-        preds.append(p * (hi - lo) + lo)
-        actuals.append(float(ns[idx]) * (hi - lo) + lo)
-
-    if len(preds) < MIN_PRED:
-        return None
-    mae = float(np.mean(np.abs(np.array(preds) - np.array(actuals))))
-    return mae, dose[0], len(preds)
-
-
-def run_ticker(job):
-    """All cells of one ticker; the RNG restarts for each method."""
-    ticker, values, years = job
-    rows = []
-    for method in METHODS:
-        rng = np.random.RandomState(SEED)
-        for yr in YEARS:
-            idx = np.where(years == yr)[0]
-            if len(idx) < 50:
-                continue
-            ys, ye = int(idx[0]), int(idx[-1])
-            if ys < TRAIN_WINDOW + T:
-                continue
-            out = evaluate_unit(values, ys, ye, method, rng)
-            if out is None:
-                continue
-            mae, dose, n = out
-            rows.append(dict(Ticker=ticker, Year=yr, Method=method,
-                             MAE=mae, Dose=dose, N=n))
-    return rows
-
-
-# ---------------------------------------------------------------------------
-# paired statistics
-# ---------------------------------------------------------------------------
-def rel(base, other):
-    """Relative change in percent; positive means a lower error."""
-    return (base - other) / base * 100.0
-
-
-def boot_ci(x, rng):
-    """Bootstrap 95% interval of the mean over cells."""
-    idx = rng.integers(0, len(x), (BOOT, len(x)))
-    return np.percentile(x[idx].mean(axis=1), [2.5, 97.5])
-
-
-def summarise(cells):
-    """Pair every method with None and with CDFA on the same cells."""
-    wide = cells.pivot_table(index=['Ticker', 'Year'], columns='Method',
-                             values='MAE')
-    dose = cells.groupby('Method')['Dose'].mean()
-    rng = np.random.default_rng(SEED)
-    out = {}
-    # Keep the pivot column order: the bootstrap RNG is shared by all methods.
-    for m in wide.columns:
-        d = rel(wide['none'].to_numpy(), wide[m].to_numpy())
-        lo, hi = boot_ci(d, rng)
-        p = stats.wilcoxon(wide[m], wide['none']).pvalue \
-            if m != 'none' else np.nan
-        out[m] = dict(mae=wide[m].mean(), imp=d.mean(), lo=lo, hi=hi,
-                      wr=float((d > 0).mean() * 100), p=p, dose=dose[m],
-                      n=len(wide))
-        if m != 'cdfa':
-            dc = rel(wide[m].to_numpy(), wide['cdfa'].to_numpy())
-            out[m]['vs_cdfa'] = dc.mean()
-            out[m]['cdfa_win'] = float((dc > 0).mean() * 100)
-            out[m]['p_cdfa'] = stats.wilcoxon(wide['cdfa'], wide[m]).pvalue
-    return out
-
-
-def fmt_p(p):
-    """Short p-value for the log."""
-    if p != p:
-        return '--'
-    return '%.1e' % p if p < 1e-3 else '%.3f' % p
-
-
-def print_table(s, order, title):
-    """Print one block of the results in a plain text table."""
-    print('\n' + title)
-    print('-' * 92)
-    print('%-42s %8s %-20s %8s %11s %9s' %
-          ('Method', 'MAE', 'Imp. vs None (%)', 'WR (%)', 'CDFA win (%)', 'p'))
-    print('-' * 92)
-    for m in order:
-        r = s[m]
-        imp = '--' if m == 'none' else \
-            '%+.2f [%+.2f, %+.2f]' % (r['imp'], r['lo'], r['hi'])
-        wr = '--' if m == 'none' else '%.1f' % r['wr']
-        win = '--' if m in ('none', 'cdfa') else '%.1f' % r['cdfa_win']
-        print('%-42s %8.4f %-20s %8s %11s %9s' %
-              (LABEL[m], r['mae'], imp, wr, win, fmt_p(r['p'])))
-    print('-' * 92)
-
-
-def build_table(s):
-    """Turn the statistics into a tidy CSV table."""
-    rows = []
-    for m in TABLE_ORDER + EXTRA_ORDER:
-        r = s[m]
-        is_none = m == 'none'
-        no_head2head = m in ('none', 'cdfa')
-        rows.append(dict(
-            Method=LABEL[m],
-            Setting=m,
-            In_Table_III=m in TABLE_ORDER,
-            MAE=round(r['mae'], 6),
-            Imp_vs_None_pct=None if is_none else round(r['imp'], 6),
-            CI_lo=None if is_none else round(r['lo'], 6),
-            CI_hi=None if is_none else round(r['hi'], 6),
-            WR_pct=None if is_none else round(r['wr'], 6),
-            CDFA_Win_pct=None if no_head2head else round(r['cdfa_win'], 6),
-            CDFA_minus_method_pp=None if no_head2head
-            else round(r['vs_cdfa'], 6),
-            p_vs_None=None if is_none else r['p'],
-            p_vs_CDFA=None if no_head2head else r['p_cdfa'],
-            Dose=round(r['dose'], 6),
-            N_cells=r['n'],
-        ))
-    return pd.DataFrame(rows)
-
-
-# ---------------------------------------------------------------------------
-# entry point
-# ---------------------------------------------------------------------------
 class Tee:
     """Copy everything printed to the console into a log file."""
     def __init__(self, path):
@@ -280,7 +70,6 @@ class Tee:
     def flush(self):
         self.stdout.flush()
         self.file.flush()
-
 
 def main():
     ap = argparse.ArgumentParser(
@@ -346,7 +135,6 @@ def main():
         print('\n%s in %.0f s' % (verb, time.perf_counter() - t0))
         sys.stdout = log.stdout
         log.file.close()
-
 
 if __name__ == '__main__':
     main()
