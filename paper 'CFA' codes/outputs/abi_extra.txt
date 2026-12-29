@@ -1,0 +1,41 @@
+done Weather seed=1: MSE=0.00003 MAE=0.00369 (1.6s)
+done Weather seed=2: MSE=0.00003 MAE=0.00376 (1.7s)
+done Weather seed=0: MSE=0.00003 MAE=0.00368 (1.7s)
+done Weather seed=3: MSE=0.00003 MAE=0.00383 (1.7s)
+done Weather seed=5: MSE=0.00003 MAE=0.00372 (1.4s)
+done Weather seed=7: MSE=0.00003 MAE=0.00373 (1.4s)
+done Weather seed=6: MSE=0.00003 MAE=0.00374 (1.4s)
+done Weather seed=4: MSE=0.00003 MAE=0.00364 (1.4s)
+done Weather seed=8: MSE=0.00003 MAE=0.00376 (1.3s)
+done Weather seed=9: MSE=0.00003 MAE=0.00376 (1.3s)
+done ETTm2 seed=1: MSE=0.00007 MAE=0.00653 (1.5s)
+done ETTm2 seed=0: MSE=0.00007 MAE=0.00656 (1.6s)
+done ETTm2 seed=3: MSE=0.00007 MAE=0.00659 (1.1s)
+done ETTm2 seed=2: MSE=0.00007 MAE=0.00662 (1.2s)
+done ETTm2 seed=4: MSE=0.00007 MAE=0.00656 (0.9s)
+done ETTm2 seed=5: MSE=0.00007 MAE=0.00657 (0.9s)
+done ETTm2 seed=6: MSE=0.00007 MAE=0.00656 (0.8s)
+done ETTm2 seed=8: MSE=0.00007 MAE=0.00657 (0.8s)
+done ETTm2 seed=7: MSE=0.00007 MAE=0.00660 (0.9s)
+done ETTm2 seed=9: MSE=0.00007 MAE=0.00658 (0.9s)
+dataset method  seed protocol   W  test_len      mse      mae     rmse  seconds
+  ETTm2    ABI     0    clean 100       100 0.000073 0.006564 0.008523      1.6
+  ETTm2    ABI     1    clean 100       100 0.000072 0.006533 0.008503      1.5
+  ETTm2    ABI     2    clean 100       100 0.000074 0.006623 0.008615      1.2
+  ETTm2    ABI     3    clean 100       100 0.000074 0.006589 0.008603      1.1
+  ETTm2    ABI     4    clean 100       100 0.000072 0.006558 0.008497      0.9
+  ETTm2    ABI     5    clean 100       100 0.000073 0.006573 0.008518      0.9
+  ETTm2    ABI     6    clean 100       100 0.000073 0.006555 0.008522      0.8
+  ETTm2    ABI     7    clean 100       100 0.000074 0.006599 0.008573      0.9
+  ETTm2    ABI     8    clean 100       100 0.000073 0.006570 0.008522      0.8
+  ETTm2    ABI     9    clean 100       100 0.000073 0.006579 0.008530      0.9
+Weather    ABI     0    clean 100       100 0.000027 0.003680 0.005209      1.7
+Weather    ABI     1    clean 100       100 0.000027 0.003685 0.005177      1.6
+Weather    ABI     2    clean 100       100 0.000029 0.003761 0.005358      1.7
+Weather    ABI     3    clean 100       100 0.000029 0.003832 0.005407      1.7
+Weather    ABI     4    clean 100       100 0.000027 0.003639 0.005204      1.4
+Weather    ABI     5    clean 100       100 0.000028 0.003724 0.005332      1.4
+Weather    ABI     6    clean 100       100 0.000029 0.003743 0.005341      1.4
+Weather    ABI     7    clean 100       100 0.000028 0.003735 0.005323      1.4
+Weather    ABI     8    clean 100       100 0.000028 0.003758 0.005319      1.3
+Weather    ABI     9    clean 100       100 0.000029 0.003757 0.005364      1.3

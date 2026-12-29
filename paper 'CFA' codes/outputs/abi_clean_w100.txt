@@ -1,0 +1,41 @@
+done SPX seed=0: MSE=0.00020 MAE=0.01151 (3.0s)
+done SPX seed=3: MSE=0.00020 MAE=0.01150 (3.0s)
+done SPX seed=1: MSE=0.00020 MAE=0.01164 (3.0s)
+done SPX seed=2: MSE=0.00020 MAE=0.01154 (3.0s)
+done Exchange seed=1: MSE=0.00006 MAE=0.00569 (1.5s)
+done Exchange seed=0: MSE=0.00006 MAE=0.00595 (1.5s)
+done SPX seed=4: MSE=0.00021 MAE=0.01177 (1.6s)
+done Exchange seed=2: MSE=0.00006 MAE=0.00576 (1.6s)
+done Exchange seed=4: MSE=0.00006 MAE=0.00574 (1.5s)
+done Exchange seed=3: MSE=0.00006 MAE=0.00585 (1.5s)
+done Traffic seed=0: MSE=0.00496 MAE=0.04640 (1.6s)
+done Traffic seed=1: MSE=0.00480 MAE=0.04591 (1.6s)
+done Traffic seed=2: MSE=0.00492 MAE=0.04657 (1.5s)
+done Traffic seed=3: MSE=0.00481 MAE=0.04535 (1.5s)
+done Traffic seed=4: MSE=0.00493 MAE=0.04580 (1.6s)
+done ETTh2 seed=0: MSE=0.00164 MAE=0.03180 (1.6s)
+done ETTh2 seed=1: MSE=0.00161 MAE=0.03165 (1.6s)
+done ETTh2 seed=2: MSE=0.00162 MAE=0.03161 (1.6s)
+done ETTh2 seed=4: MSE=0.00155 MAE=0.03134 (1.6s)
+done ETTh2 seed=3: MSE=0.00159 MAE=0.03202 (1.6s)
+ dataset method  seed protocol   W  test_len      mse      mae     rmse  seconds
+   ETTh2    ABI     0    clean 100       100 0.001638 0.031802 0.040469      1.6
+   ETTh2    ABI     1    clean 100       100 0.001607 0.031652 0.040082      1.6
+   ETTh2    ABI     2    clean 100       100 0.001618 0.031606 0.040227      1.6
+   ETTh2    ABI     3    clean 100       100 0.001589 0.032015 0.039862      1.6
+   ETTh2    ABI     4    clean 100       100 0.001553 0.031341 0.039402      1.6
+Exchange    ABI     0    clean 100       100 0.000065 0.005952 0.008055      1.5
+Exchange    ABI     1    clean 100       100 0.000062 0.005686 0.007880      1.5
+Exchange    ABI     2    clean 100       100 0.000065 0.005762 0.008049      1.6
+Exchange    ABI     3    clean 100       100 0.000064 0.005849 0.007978      1.5
+Exchange    ABI     4    clean 100       100 0.000063 0.005739 0.007921      1.5
+     SPX    ABI     0    clean 100       100 0.000202 0.011513 0.014225      3.0
+     SPX    ABI     1    clean 100       100 0.000203 0.011641 0.014265      3.0
+     SPX    ABI     2    clean 100       100 0.000200 0.011535 0.014151      3.0
+     SPX    ABI     3    clean 100       100 0.000204 0.011498 0.014267      3.0
+     SPX    ABI     4    clean 100       100 0.000207 0.011768 0.014404      1.6
+ Traffic    ABI     0    clean 100       100 0.004956 0.046399 0.070401      1.6
+ Traffic    ABI     1    clean 100       100 0.004797 0.045908 0.069261      1.6
+ Traffic    ABI     2    clean 100       100 0.004924 0.046568 0.070168      1.5
+ Traffic    ABI     3    clean 100       100 0.004807 0.045353 0.069329      1.5
+ Traffic    ABI     4    clean 100       100 0.004927 0.045796 0.070194      1.6

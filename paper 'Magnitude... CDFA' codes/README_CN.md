@@ -1,8 +1,8 @@
 > **Language:** [English](README.md) · 中文
 
-# 复现包
+# CDFA 复现包
 
-本文件夹存放投稿论文 **"Magnitude-Controlled Increment Redistribution for Time-Series by Adapting Advanced Filtering Techniques"** 所对应的源代码、数值结果和运行日志。
+本文件夹存放投稿论文 **"Magnitude-Controlled Increment Redistribution for Time-Series by Adapting Advanced Filtering Techniques"** 所对应的源代码、数值结果和运行日志。本仓库共收录两篇论文的代码，本文件夹是其中之一；仓库整体结构与共用的数据说明见[根目录 README](../README_CN.md)。
 
 CDFA 按数据相关的权重分布，重新分配一个训练窗口自身的一阶差分，扰动强度由单个全局幅度控制。闭式形式为
 
@@ -16,17 +16,17 @@ d' = d + 1/2 * alpha * Delta(phi .* d)
 
 ```
 paper 'Magnitude... CDFA' codes/
-|-- README.md
+|-- README.md, README_CN.md   英文与中文说明文档
 |-- main.py                   入口；按数据集族分发
-|-- cdfa.py                   方法：权重构造与重分配规则
-|-- models.py                 学习器：单步 kNN、直接多步 kNN、NumPy LSTM
-|-- datasets.py               三族数据的加载与单元切分
-|-- evaluate.py               滚动评估协议与并行驱动
-|-- tables.py                 配对统计与三张汇总表
-|-- darts_pipeline.py         Darts 流程（8:2 划分，直接预测）
-|-- augmentations.py          对照方法：窗口/幅度扭曲、FrAug
+|-- cdfa.py                   方法接口（转发自 core/）
+|-- models.py                 学习器接口（转发自 core/）
+|-- datasets.py               数据加载与单元切分接口（转发自 core/）
+|-- evaluate.py               滚动评估接口（转发自 core/）
+|-- tables.py                 配对统计与汇总表接口（转发自 core/）
+|-- darts_pipeline.py         Darts 流程接口（8:2 划分，直接预测）
+|-- augmentations.py          对照方法接口（窗口/幅度扭曲、FrAug）
 |-- compare_augmentations.py  股票面板上与已发表增强方法的对比
-|-- core/                     内部实现子包（顶层文件为统一接口）
+|-- core/                     具体实现子包，由上述顶层接口统一导出
 |   |-- weights.py            权重剖面与滤波器分发
 |   |-- redistribution.py     增量重分配与样本库算子
 |   |-- transforms.py         时域与频域增强变换
@@ -44,7 +44,7 @@ paper 'Magnitude... CDFA' codes/
 `-- outputs/                  表格、逐单元结果、运行日志
 ```
 
-数据集在上一级，即仓库根目录的 `Datasets/`。`datasets.py` 从文件自身位置解析路径，因此只要保持相对结构，整个项目可以移动。
+数据集在上一级，即仓库根目录的 `Datasets/`（`Datasets/Darts/`、`Datasets/Stocks/`、`Datasets/ETTs/`）。`core/dataset.py` 从文件自身位置解析路径，因此只要保持相对结构，整个项目可以移动。数据文件只作为只读输入。
 
 ## 运行
 

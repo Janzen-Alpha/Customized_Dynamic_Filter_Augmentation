@@ -1,81 +1,76 @@
-
-
 > **Language:** English · [中文](README_CN.md)
 
-# CDFA — Customized Dynamic Filter Augmentation
+# CDFA & CFA — Code and Datasets
 
-## What CDFA is
+This repository contains the code, experimental results and shared datasets
+for two time-series data-augmentation manuscripts. Each paper has its own
+reproduction folder, and both draw their input data from `Datasets/` at the
+repository root.
 
-CDFA is a data-augmentation method for time-series forecasting. It rewrites a  
-training window by redistributing the window's own first differences under a  
-data-dependent weight profile and one global magnitude. The closed form is
+## Papers in this repository
+
+### 1. CDFA — Magnitude-Controlled Increment Redistribution
+
+- **Manuscript:** *"Magnitude-Controlled Increment Redistribution for Time-Series by Adapting Advanced Filtering Techniques"*
+- **Code and results:** [`paper 'Magnitude... CDFA' codes/`](<paper 'Magnitude... CDFA' codes/README.md>) ([中文说明](<paper 'Magnitude... CDFA' codes/README_CN.md>))
+
+CDFA rewrites a training window by redistributing its own first differences
+under a data-dependent weight profile and one global magnitude:
 
 ```
 d' = d + 1/2 * alpha * Delta(phi .* d)
 ```
 
-where `d` denotes the first differences of the window, `phi` is a weight  
-profile built from local volatility and rescaled to unit mean, and `alpha` is  
-the single global magnitude (`0.3` in all experiments). Because the  
-redistribution acts on increments rather than levels, the level of the window  
-and its alignment with the value that follows it are both preserved. Every  
-window is rewritten once, so the size of the training library stays fixed.
+Because the perturbation acts on increments rather than levels, the window
+level and its alignment with the following observation are preserved, and the
+training library size stays fixed. Experiments cover eight univariate Darts
+series, a fixed pool of 20 S&P 500 names over 2012–2025 (280 stock-year cells),
+and public long-horizon forecasting panels, using distance-weighted kNN and a
+NumPy LSTM, with comparisons against published augmentation methods.
 
-## What it is for
+### 2. CFA — Convolutional Subsequence Generation
 
-- Perturbing training windows in a controlled way when labelled history is  
-  limited; one scalar sets the strength of the perturbation and no new  
-  observations are needed.
-- A learner-agnostic preprocessing step. The experiments use a  
-  distance-weighted kNN and a small single-layer LSTM written in NumPy, on  
-  both one-step rolling forecasts and direct multi-step forecasts.
-- A controlled comparison against published augmentation families on the  
-  equity panel, including window warping, magnitude warping and  
-  frequency-domain masking and mixing.
+- **Manuscript (under review):** *"Novel Convolutional Subsequence Generations By Adapting Pattern-Based Time-Series Augmentations"*
+- **Code and results:** [`paper 'CFA' codes/`](<paper 'CFA' codes/README.md>)
 
-The evaluation covers eight univariate Darts series, a fixed pool of 20 S\&P  
-500 names over 2012–2025 (280 stock-year cells), and public long-horizon  
-forecasting panels. Results are reported as MAE together with paired  
-improvement, a bootstrap confidence interval, win rate and a Wilcoxon test.
+Code and result files accompanying the manuscript on pattern-based
+convolutional subsequence generation for time-series forecasting.
 
 ## Repository layout
 
 ```
 .
-|-- README.md
-|-- Datasets/                          external datasets (read-only inputs)
-|   |-- Darts/                          eight univariate series
-|   |-- Stocks/                         S&P 500 adjusted-close panel
-|   `-- ETTs/                           public forecasting panels
-`-- paper 'Magnitude... CDFA' codes/    reproduction package: code + results
-    |-- README.md
-    |-- main.py, cdfa.py, ...           source code
-    |-- augmentations.py, compare_augmentations.py
-    `-- outputs/                        tables, per-cell results, run logs
+|-- README.md, README_CN.md
+|-- Datasets/                          shared input datasets (read-only)
+|   |-- Darts/                         eight univariate series
+|   |-- Stocks/                        S&P 500 adjusted-close panel (2010-2025)
+|   `-- ETTs/                          public panels and financial series
+|-- paper 'Magnitude... CDFA' codes/    CDFA manuscript: code, outputs, READMEs
+|   |-- main.py                        entry point for the three dataset families
+|   |-- compare_augmentations.py       comparison with published augmentations
+|   |-- core/                          implementation modules
+|   `-- outputs/                       tables, per-cell results, run logs
+`-- paper 'CFA' codes/                  CFA manuscript: code and outputs
+    |-- main.py                        entry point
+    `-- outputs/                       result tables and logs
 ```
 
-Other folders in the repository are not needed to reproduce the results.
-
-## The reproduction package
-
-`paper 'Magnitude... CDFA' codes/` holds the source code, the numerical  
-results and the run logs that accompany the submitted manuscript  
-**"Magnitude-Controlled Increment Redistribution for Time-Series by Adapting  
-Advanced Filtering Techniques"**. Every table in that paper can be  
-regenerated from these scripts; the CSV files under `outputs/` are the  
-per-cell results and summary statistics used for the reported numbers. The  
-README inside that folder lists the files, the commands and the evaluation  
-protocol.
+Other folders (`Implementation_Test_Version/`, `TEMP_codes/`) hold auxiliary
+or development scripts and are not needed to reproduce the reported results.
 
 ## Data
 
-`Datasets/` is the only data source. `datasets.py` resolves these paths  
-relative to the repository root, so the project can be moved as long as this  
-layout is kept. The data files are inputs only; nothing is written into  
-`Datasets/`.
+`Datasets/` is shared by the code packages and is only read during runs.
+Dataset paths are resolved relative to the repository layout, so keep the
+folders above in place when moving or cloning the project. Note that the CFA
+scripts look up CSV files by file name (see its README for the lookup path).
 
 ## Environment
 
-Python 3.13 or later with NumPy, pandas, SciPy and scikit-learn. openpyxl is  
-used when available to write the xlsx version of the Darts table. No  
+Python 3.13 or later with NumPy, pandas, SciPy and scikit-learn. openpyxl is
+used when available to write the xlsx version of the CDFA Darts table. No
 pretrained weights, API keys or external services are required.
+
+## License
+
+See [LICENSE](LICENSE).

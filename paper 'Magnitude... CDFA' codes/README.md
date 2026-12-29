@@ -1,10 +1,13 @@
 > **Language:** English · [中文](README_CN.md)
 
-# Reproduction Package
+# CDFA Reproduction Package
 
 This folder contains the source code, the numerical results and the run logs
 that accompany the submitted manuscript **"Magnitude-Controlled Increment
 Redistribution for Time-Series by Adapting Advanced Filtering Techniques"**.
+It is one of two paper packages in this repository (see the
+[repository README](../README.md) for the overall layout and shared
+datasets).
 
 CDFA rewrites a training window by redistributing its own first differences
 under a data-dependent weight profile and one global magnitude:
@@ -23,17 +26,17 @@ the exact results used for the reported numbers.
 
 ```
 paper 'Magnitude... CDFA' codes/
-|-- README.md
+|-- README.md, README_CN.md   English and Chinese documentation
 |-- main.py                   entry point; dispatches on the dataset family
-|-- cdfa.py                   the method: weight profiles and redistribution rule
-|-- models.py                 learners: one-step kNN, direct multi-step kNN, NumPy LSTM
-|-- datasets.py               loading and unit slicing for the three families
-|-- evaluate.py               rolling evaluation protocol and parallel drivers
-|-- tables.py                 paired statistics and the three summary tables
-|-- darts_pipeline.py         Darts pipeline (8:2 split, direct forecast)
-|-- augmentations.py          published comparators: window/magnitude warping, FrAug
+|-- cdfa.py                   interface for the method (from core/)
+|-- models.py                 interface for learners (from core/)
+|-- datasets.py               interface for data loading and unit slicing (from core/)
+|-- evaluate.py               interface for rolling evaluation (from core/)
+|-- tables.py                 interface for paired statistics and summary tables (from core/)
+|-- darts_pipeline.py         interface for the Darts pipeline (8:2 split, direct forecast)
+|-- augmentations.py          interface for published comparators (window/magnitude warping, FrAug)
 |-- compare_augmentations.py  equity-panel comparison with published augmentations
-|-- core/                     internal modules used by the entry points
+|-- core/                     implementation modules imported by the interfaces above
 |   |-- weights.py            weight profiles and filter dispatch
 |   |-- redistribution.py     increment redistribution and library operators
 |   |-- transforms.py         time- and frequency-domain transforms
@@ -51,9 +54,10 @@ paper 'Magnitude... CDFA' codes/
 `-- outputs/                  tables, per-cell results and run logs
 ```
 
-The datasets live one level up, in `Datasets/` at the repository root.
-`datasets.py` resolves those paths from its own location, so the project can
-be moved as long as the relative layout is kept.
+The datasets live one level up, in `Datasets/` at the repository root
+(`Datasets/Darts/`, `Datasets/Stocks/` and `Datasets/ETTs/`). `core/dataset.py`
+resolves those paths from its own location, so the project can be moved as
+long as the relative layout is kept. Data files are read-only inputs.
 
 ## Usage
 
